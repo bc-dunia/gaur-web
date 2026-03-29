@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Gaur — Autopilot your terminal, from anywhere">
+  <section class="mx-auto max-w-5xl px-4 sm:px-6" aria-labelledby="home-hero-heading">
+    <div class="flex flex-col items-center py-20 text-center sm:py-28">
+      <img src="/gaur-logo.svg" alt="Gaur" class="mb-6 h-20 w-20 sm:h-24 sm:w-24" />
+      <h1 id="home-hero-heading" class="mb-3 text-3xl font-bold tracking-tight text-fg-primary sm:text-4xl">
+        Autopilot your terminal, from anywhere.
+      </h1>
+      <p class="mb-8 max-w-xl text-base text-fg-secondary sm:text-lg">
+        Open-source terminal supervisor. GPU-accelerated rendering, multi-surface workspaces, automation engine, and AI-powered autopilot. Built with Rust.
+      </p>
+      <div class="flex w-full max-w-sm flex-col justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row">
+        <a
+          href="/docs/getting-started"
+          class="rounded-md bg-fg-accent px-5 py-2.5 text-center text-sm font-medium text-bg-primary transition-opacity hover:opacity-90"
+        >
+          Get Started
+        </a>
+        <a
+          href="https://github.com/bc-dunia/gaur"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub (opens in a new tab)"
+          class="rounded-md border border-border px-5 py-2.5 text-center text-sm font-medium text-fg-secondary transition-colors hover:border-fg-muted hover:text-fg-primary"
+        >
+          GitHub
+        </a>
+      </div>
+      <p class="mt-6 text-xs text-fg-muted">
+        Jump to:
+        <a href="#install" class="text-fg-accent hover:underline">Install</a>
+        ·
+        <a href="#features" class="text-fg-accent hover:underline">Features</a>
+        ·
+        <a href="#architecture" class="text-fg-accent hover:underline">Architecture</a>
+        ·
+        <a href="#tech-stack" class="text-fg-accent hover:underline">Tech Stack</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="install" class="border-t border-border" aria-labelledby="install-heading">
+    <div class="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+      <h2 id="install-heading" class="mb-3 text-lg font-semibold text-fg-primary">Install</h2>
+      <div class="mx-auto mb-3 max-w-3xl">
+        <div class="code-block-wrapper">
+          <pre aria-label="Install command" class="overflow-x-auto rounded-md border border-border bg-bg-secondary px-4 py-2.5 pr-16 text-sm text-fg-secondary"><code><span class="text-fg-muted">$</span> git clone https://github.com/bc-dunia/gaur.git && cd gaur && just setup && just dev</code></pre>
+          <button
+            id="copy-install"
+            type="button"
+            class="copy-code-btn"
+            aria-label="Copy install command"
+          >Copy</button>
+        </div>
+      </div>
+      <p id="copy-install-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+      <p class="text-center text-xs text-fg-muted">
+        Requires <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noopener noreferrer" class="text-fg-accent hover:underline">Rust</a>, Node.js 20.19+, pnpm, <a href="https://github.com/casey/just" target="_blank" rel="noopener noreferrer" class="text-fg-accent hover:underline">just</a>, and <a href="https://v2.tauri.app/start/prerequisites/" target="_blank" rel="noopener noreferrer" class="text-fg-accent hover:underline">Tauri prerequisites</a>.
+      </p>
+    </div>
+  </section>
+
+  <section id="features" class="border-t border-border" aria-labelledby="features-heading">
+    <div class="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+      <h2 id="features-heading" class="mb-6 text-lg font-semibold text-fg-primary">Features</h2>
+      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <h3 class="mb-1.5 text-sm font-semibold text-fg-primary">GPU Rendering</h3>
+          <p class="text-sm text-fg-secondary">
+            Native <code class="rounded bg-bg-tertiary px-1 py-0.5 text-xs font-mono text-fg-accent">wgpu</code> pipeline with glyph atlas caching, batched draws, and damage-aware redraws. Not an electron wrapper.
+          </p>
+        </div>
+        <div>
+          <h3 class="mb-1.5 text-sm font-semibold text-fg-primary">Multi-Surface Workspaces</h3>
+          <p class="text-sm text-fg-secondary">
+            Organize terminal surfaces into workspaces. Each workspace has its own state, history, split layout, and control context.
+          </p>
+        </div>
+        <div>
+          <h3 class="mb-1.5 text-sm font-semibold text-fg-primary">Automation Engine</h3>
+          <p class="text-sm text-fg-secondary">
+            Define trigger / condition / action rules with verification, cooldowns, and circuit-breaker safety controls. Persisted across restarts.
+          </p>
+        </div>
+        <div>
+          <h3 class="mb-1.5 text-sm font-semibold text-fg-primary">Guarded Autopilot</h3>
+          <p class="text-sm text-fg-secondary">
+            Policy-driven autopilot for routine terminal interactions. <code class="rounded bg-bg-tertiary px-1 py-0.5 text-xs font-mono text-fg-accent">bold</code>, <code class="rounded bg-bg-tertiary px-1 py-0.5 text-xs font-mono text-fg-accent">normal</code>, and <code class="rounded bg-bg-tertiary px-1 py-0.5 text-xs font-mono text-fg-accent">cautious</code> presets with configurable scopes.
+          </p>
+        </div>
+        <div>
+          <h3 class="mb-1.5 text-sm font-semibold text-fg-primary">Observation & Memory</h3>
+          <p class="text-sm text-fg-secondary">
+            Terminal snapshots, semantic state classification, and persisted memory checkpoints. Gaur understands what your terminal is doing.
+          </p>
+        </div>
+        <div>
+          <h3 class="mb-1.5 text-sm font-semibold text-fg-primary">Cross-Platform</h3>
+          <p class="text-sm text-fg-secondary">
+            macOS, Windows, and Linux via Tauri 2. SQLite-backed durable state with startup recovery. CLI for headless access.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture" class="border-t border-border" aria-labelledby="architecture-heading">
+    <div class="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+      <h2 id="architecture-heading" class="mb-6 text-lg font-semibold text-fg-primary">Architecture</h2>
+      <pre role="img" aria-label="Gaur architecture: gaur-ui wraps gaur-core via IPC, with gaur-renderer for terminal rendering." class="overflow-x-auto rounded-md border border-border bg-bg-secondary p-4 text-sm leading-relaxed"><code class="font-mono text-fg-secondary">gaur-ui (React 19 + Tauri 2)
+├── React UI + Zustand stores
+├── CoreClient
+│    │ IPC
+│    ▼
+│  gaur-core (Rust supervisor)
+│    ├── SQLite persistence
+│    ├── workspace / surface / automation / observation / memory services
+│    └── PTY manager and event bus
+└── native terminal actor (Rust, inside Tauri)
+     └── gaur-renderer  (wgpu rendering + terminal emulation + graphics)</code></pre>
+      <div class="table-scroll mt-6">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b-2 border-border">
+              <th class="py-2 pr-4 text-left font-semibold text-fg-primary">Crate</th>
+              <th class="py-2 text-left font-semibold text-fg-primary">Role</th>
+            </tr>
+          </thead>
+          <tbody class="text-fg-secondary">
+            <tr class="border-b border-border">
+              <td class="py-2 pr-4 font-mono text-fg-accent">gaur-core</td>
+              <td class="py-2">Supervisor service, IPC, persistence, automation, observation, recovery</td>
+            </tr>
+            <tr class="border-b border-border">
+              <td class="py-2 pr-4 font-mono text-fg-accent">gaur-renderer</td>
+              <td class="py-2">Native wgpu rendering pipeline, terminal emulation via alacritty_terminal</td>
+            </tr>
+            <tr class="border-b border-border">
+              <td class="py-2 pr-4 font-mono text-fg-accent">gaur-cli</td>
+              <td class="py-2">CLI client connecting to gaur-core via Unix socket</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 font-mono text-fg-accent">gaur-ui</td>
+              <td class="py-2">React frontend + Tauri shell + native terminal bridge</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tech-stack" class="border-t border-border" aria-labelledby="tech-stack-heading">
+    <div class="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+      <h2 id="tech-stack-heading" class="mb-6 text-lg font-semibold text-fg-primary">Tech Stack</h2>
+      <div class="grid gap-8 sm:grid-cols-2">
+        <div>
+          <h3 class="mb-3 text-sm font-semibold text-fg-muted uppercase tracking-wider">Backend</h3>
+          <ul class="space-y-1.5 text-sm text-fg-secondary">
+            <li>Rust (2021 edition) + Tokio async runtime</li>
+            <li>SQLite via rusqlite</li>
+            <li>alacritty_terminal for emulation</li>
+            <li>wgpu 28 for GPU rendering</li>
+            <li>swash for font rasterization</li>
+            <li>portable-pty for cross-platform PTY</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="mb-3 text-sm font-semibold text-fg-muted uppercase tracking-wider">Frontend</h3>
+          <ul class="space-y-1.5 text-sm text-fg-secondary">
+            <li>React 19 + TypeScript 5.8</li>
+            <li>Tauri 2 (desktop shell + IPC)</li>
+            <li>Zustand 5 for state management</li>
+            <li>Vite 7 + Vitest</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+    const btn = document.getElementById('copy-install');
+    const copyInstallStatus = document.getElementById('copy-install-status');
+    let copyTimer = null;
+
+    btn?.addEventListener('click', async () => {
+      clearTimeout(copyTimer);
+      try {
+        await navigator.clipboard.writeText('git clone https://github.com/bc-dunia/gaur.git && cd gaur && just setup && just dev');
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        btn.classList.remove('copy-failed');
+        copyInstallStatus.textContent = '';
+        setTimeout(() => { copyInstallStatus.textContent = 'Install command copied to clipboard'; }, 0);
+        copyTimer = setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 1500);
+      } catch {
+        btn.textContent = 'Failed';
+        btn.classList.add('copy-failed');
+        copyInstallStatus.textContent = '';
+        setTimeout(() => { copyInstallStatus.textContent = 'Failed to copy install command'; }, 0);
+        copyTimer = setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copy-failed');
+        }, 1500);
+      }
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,86 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "Autopilot your terminal, from anywhere. Open-source terminal supervisor with GPU rendering, automation, and AI-powered autopilot." } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, 'https://gaur.dev');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1a1b26" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <Nav />
+    <main id="main-content" tabindex="-1" class="flex-1">
+      <slot />
+    </main>
+    <button type="button" class="back-to-top" data-back-to-top hidden aria-label="Back to top">Top ↑</button>
+    <Footer />
+    <script>
+      (() => {
+        const backToTopButton = document.querySelector('[data-back-to-top]');
+        const mainContent = document.getElementById('main-content');
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        const focusHashTarget = () => {
+          const hash = window.location.hash;
+          if (!hash) return;
+          const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+          if (!(target instanceof HTMLElement)) return;
+          if (mainContent && target !== mainContent && !mainContent.contains(target)) return;
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+        };
+
+        if (backToTopButton instanceof HTMLButtonElement) {
+          const updateBackToTop = () => {
+            backToTopButton.hidden = window.scrollY < 480;
+          };
+
+          backToTopButton.addEventListener('click', () => {
+            window.scrollTo({
+              top: 0,
+              behavior: prefersReducedMotion.matches ? 'auto' : 'smooth',
+            });
+          });
+
+          window.addEventListener('scroll', updateBackToTop, { passive: true });
+          updateBackToTop();
+        }
+
+        window.addEventListener('hashchange', () => {
+          requestAnimationFrame(focusHashTarget);
+        });
+
+        if (window.location.hash) {
+          requestAnimationFrame(focusHashTarget);
+        }
+      })();
+    </script>
+  </body>
+</html>

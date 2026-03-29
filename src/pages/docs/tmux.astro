@@ -1,0 +1,66 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="tmux Compatibility" description="Recommended tmux configuration for Gaur's terminal renderer.">
+  <h1>tmux Compatibility</h1>
+
+  <p>
+    Gaur's native terminal renderer supports tmux 3.3+. This guide provides a known-good baseline configuration.
+  </p>
+
+  <h2>Recommended .tmux.conf</h2>
+  <pre><code># Terminal capabilities
+set -g default-terminal "tmux-256color"
+set -ga terminal-overrides ",xterm-256color:RGB"
+set -ga terminal-overrides ",xterm-kitty:RGB"
+
+# Responsiveness and input behavior
+set -sg escape-time 10
+set -g focus-events on
+set -g mouse on
+
+# Clipboard (OSC 52)
+set -g set-clipboard on
+
+# Kitty keyboard protocol (KKP)
+set -g extended-keys on
+set -as terminal-features ",xterm-kitty:extkeys"</code></pre>
+
+  <h2>Compatibility Matrix</h2>
+  <table>
+    <thead>
+      <tr><th>Feature</th><th>Status</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>True color (24-bit)</td><td>Good</td><td>Requires <code>tmux-256color</code> and <code>RGB</code> overrides</td></tr>
+      <tr><td>Low-latency ESC handling</td><td>Good</td><td><code>escape-time 10</code> avoids lag while preserving Alt-key combos</td></tr>
+      <tr><td>Focus reporting</td><td>Good</td><td><code>focus-events on</code> enables shell/editor focus hooks</td></tr>
+      <tr><td>Mouse support</td><td>Good</td><td>Selection and pane actions require <code>mouse on</code></td></tr>
+      <tr><td>OSC 52 clipboard</td><td>Good</td><td>Works with <code>set-clipboard on</code>; may be blocked by remote hops</td></tr>
+      <tr><td>Kitty keyboard protocol</td><td>Good (3.3+)</td><td>Enable <code>extended-keys</code> and <code>extkeys</code> terminal feature</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Colors look washed out or 16-color only</strong> — Verify <code>echo $TERM</code> inside tmux returns <code>tmux-256color</code>. Confirm <code>terminal-overrides</code> include <code>:RGB</code>.</li>
+    <li><strong>Alt/meta keys feel delayed</strong> — Lower <code>escape-time</code> (e.g., <code>10</code> or <code>0</code>).</li>
+    <li><strong>Clipboard copy/paste fails over SSH</strong> — Check that intermediate terminals allow OSC 52 passthrough. Keep <code>set-clipboard on</code>.</li>
+    <li><strong>Cmd/Ctrl/Alt shortcuts differ between local and remote</strong> — Ensure local terminal, tmux, and shell keybinding layers don't conflict.</li>
+    <li><strong>KKP sequences not recognized</strong> — Confirm tmux is 3.3+ and both <code>extended-keys on</code> and <code>terminal-features ... extkeys</code> are enabled.</li>
+  </ul>
+
+  <h2>Verification</h2>
+  <p>Run these in an active tmux pane:</p>
+  <pre><code>echo "$TERM"
+tmux -V
+tmux show -g | grep -E 'default-terminal|set-clipboard|focus-events|mouse'
+tmux show -s | grep escape-time</code></pre>
+  <p>Expected:</p>
+  <ul>
+    <li><code>TERM=tmux-256color</code></li>
+    <li>tmux version <code>3.3</code> or newer</li>
+    <li>Settings match the recommended config above</li>
+  </ul>
+</DocsLayout>

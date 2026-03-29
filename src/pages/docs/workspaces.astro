@@ -1,0 +1,68 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="Workspaces & Surfaces" description="Managing terminal workspaces and surfaces in Gaur.">
+  <h1>Workspaces & Surfaces</h1>
+
+  <h2>Concepts</h2>
+  <p>
+    Gaur organizes terminal sessions into two layers:
+  </p>
+  <ul>
+    <li><strong>Workspace</strong> — a named container tied to a project directory. Each workspace has its own state, surfaces, automation rules, and control context.</li>
+    <li><strong>Surface</strong> — an individual terminal pane within a workspace. Surfaces can be split, focused, read, and written to independently.</li>
+  </ul>
+
+  <h2>Workspaces</h2>
+  <p>Workspaces are the top-level organizational unit. Each workspace tracks:</p>
+  <ul>
+    <li>Working directory and git metadata (branch, dirty state, PR info)</li>
+    <li>Surface layout and split configuration</li>
+    <li>Autopilot preset and scope</li>
+    <li>Automation rules and objectives</li>
+    <li>Pin status and custom color</li>
+  </ul>
+
+  <h3>Creating Workspaces</h3>
+  <pre><code>gaur workspace create my-project --cwd ~/code/my-project</code></pre>
+
+  <h3>Listing Workspaces</h3>
+  <pre><code>gaur ls
+gaur workspace list</code></pre>
+
+  <h3>Managing Workspaces</h3>
+  <pre><code>gaur workspace pin --workspace &lt;id&gt;
+gaur workspace color --workspace &lt;id&gt; "#7aa2f7"
+gaur workspace close &lt;id&gt;</code></pre>
+
+  <h2>Surfaces</h2>
+  <p>Surfaces are individual terminal sessions. Each surface has:</p>
+  <ul>
+    <li>A lifecycle state (<code>running</code>, <code>stopped</code>, etc.)</li>
+    <li>A semantic state classification (idle, executing, waiting, etc.)</li>
+    <li>An operating mode (manual, assist, auto)</li>
+    <li>An optional alias for identification</li>
+  </ul>
+
+  <h3>Splitting Panes</h3>
+  <pre><code>gaur surface split right
+gaur surface split down --workspace &lt;id&gt;</code></pre>
+
+  <h3>Reading Terminal Content</h3>
+  <pre><code>gaur surface read &lt;surface_id&gt;</code></pre>
+  <p>Returns the visible text content of the terminal screen. Useful for scripting and automation.</p>
+
+  <h3>Sending Input</h3>
+  <pre><code>gaur surface send &lt;surface_id&gt; "npm test"
+gaur surface send-key &lt;surface_id&gt; Return</code></pre>
+
+  <h3>Browser Surfaces</h3>
+  <p>Gaur can embed browser views as surfaces within a workspace:</p>
+  <pre><code>gaur surface browser-open https://your-app.example</code></pre>
+
+  <h2>State Recovery</h2>
+  <p>
+    All workspace and surface state is persisted to SQLite. On restart, Gaur reconciles stale runs and restores surface state automatically. No manual recovery needed.
+  </p>
+</DocsLayout>

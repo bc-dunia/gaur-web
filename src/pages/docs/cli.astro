@@ -1,0 +1,87 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="CLI Reference" description="Gaur CLI commands for managing workspaces, surfaces, autopilot, and more.">
+  <h1>CLI Reference</h1>
+
+  <p>
+    <code>gaur-cli</code> connects to <code>gaur-core</code> via its Unix socket IPC.
+    The core supervisor must be running for most commands to work.
+  </p>
+
+  <h2>Global Flags</h2>
+  <table>
+    <thead>
+      <tr><th>Flag</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>--socket &lt;path&gt;</code></td><td>Override socket path (also: <code>GAUR_SOCKET</code> env var)</td></tr>
+      <tr><td><code>--json</code></td><td>Output as raw JSON</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Top-Level Commands</h2>
+  <table>
+    <thead>
+      <tr><th>Command</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>gaur ls</code></td><td>List workspaces (shortcut)</td></tr>
+      <tr><td><code>gaur doctor</code></td><td>System diagnostics — checks connectivity, config, and health</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Workspace Commands</h2>
+  <pre><code>gaur workspace list              # List all workspaces
+gaur workspace get &lt;id&gt;          # Get workspace details
+gaur workspace create &lt;name&gt;     # Create a new workspace (--cwd defaults to ".")
+gaur workspace close &lt;id&gt;        # Archive a workspace
+gaur workspace pin --workspace &lt;id&gt;
+gaur workspace unpin --workspace &lt;id&gt;
+gaur workspace color --workspace &lt;id&gt; &lt;hex&gt;
+gaur workspace git-probe --workspace &lt;id&gt;</code></pre>
+
+  <h2>Surface Commands</h2>
+  <pre><code>gaur surface list --workspace &lt;id&gt;
+gaur surface send &lt;surface_id&gt; &lt;text&gt;
+gaur surface send-key &lt;surface_id&gt; &lt;key&gt;
+gaur surface read &lt;surface_id&gt;          # Read terminal screen content
+gaur surface split &lt;direction&gt;           # Split the focused pane (--workspace, --surface)
+gaur surface close --surface &lt;id&gt;
+gaur surface focus --surface &lt;id&gt;
+gaur surface flash --surface &lt;id&gt;        # Flash pane border (--color, default: blue)
+gaur surface browser-open &lt;url&gt;          # Open a browser surface (--workspace)</code></pre>
+
+  <h2>Autopilot Commands</h2>
+  <pre><code>gaur autopilot status &lt;surface_id&gt;
+gaur autopilot preset &lt;workspace_id&gt; &lt;preset&gt;   # bold, normal, or cautious</code></pre>
+
+  <h2>Objective Commands</h2>
+  <pre><code>gaur objective list                      # List all objectives
+gaur objective list --workspace &lt;id&gt;     # List objectives for a workspace</code></pre>
+
+  <h2>Agent Commands</h2>
+  <pre><code>gaur agent init                          # Create AGENTS.md (--full for detailed template, --global)
+gaur agent show                          # Show effective agent config
+gaur agent spawn &lt;agent&gt;                 # Spawn AI agent in a new split (--prompt, --direction, --workspace)
+gaur agent trust                         # Trust current workspace
+gaur agent untrust                       # Remove trust</code></pre>
+
+  <h2>Notification Commands</h2>
+  <pre><code>gaur notify list                         # List notifications (--limit, default 20)
+gaur notify create --title "..." --body "..."  # Create notification (--workspace, --priority)</code></pre>
+
+  <h2>Environment Variables</h2>
+  <table>
+    <thead>
+      <tr><th>Variable</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>GAUR_SOCKET</code></td><td>Socket path override</td></tr>
+      <tr><td><code>GAUR_SURFACE_ID</code></td><td>Current surface ID (set by shell integration)</td></tr>
+      <tr><td><code>GAUR_SHELL_TOKEN</code></td><td>Shell authentication token (set by shell integration)</td></tr>
+      <tr><td><code>GAUR_TAG</code></td><td>Instance tag for running multiple gaur instances</td></tr>
+    </tbody>
+  </table>
+</DocsLayout>

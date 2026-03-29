@@ -1,0 +1,55 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="Getting Started" description="Install and set up Gaur, the terminal supervisor.">
+  <h1>Getting Started</h1>
+
+  <h2>Prerequisites</h2>
+  <ul>
+    <li>Stable <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noopener noreferrer">Rust</a> toolchain</li>
+    <li><a href="https://nodejs.org/" target="_blank" rel="noopener noreferrer">Node.js</a> 20.19+</li>
+    <li><a href="https://pnpm.io/installation" target="_blank" rel="noopener noreferrer">pnpm</a></li>
+    <li>Platform-specific <a href="https://v2.tauri.app/start/prerequisites/" target="_blank" rel="noopener noreferrer">Tauri dependencies</a></li>
+    <li><a href="https://github.com/casey/just" target="_blank" rel="noopener noreferrer">just</a> (optional, for single-command workflows)</li>
+  </ul>
+
+  <h2>Installation</h2>
+  <p>Clone the repository and install frontend dependencies:</p>
+  <pre><code>git clone https://github.com/bc-dunia/gaur.git
+cd gaur
+just setup          # or: cd gaur-ui && pnpm install</code></pre>
+
+  <h2>Development</h2>
+  <p>Start both the core supervisor and the UI in one command:</p>
+  <pre><code>just dev</code></pre>
+  <p>Or run them separately:</p>
+  <pre><code># Terminal 1
+cargo run -p gaur-core
+
+# Terminal 2
+cd gaur-ui && pnpm tauri dev</code></pre>
+
+  <h2>Production Build</h2>
+  <pre><code>just build          # or: cd gaur-ui && pnpm tauri build</code></pre>
+
+  <h2>Testing & Linting</h2>
+  <pre><code>just test           # Rust workspace tests
+just test-ui        # Frontend tests
+just lint           # clippy + fmt-check + eslint
+just check          # cargo check --workspace</code></pre>
+
+  <h2>Configuration</h2>
+  <p>
+    Configuration lives at <code>~/.config/gaur/config.toml</code> (or <code>$XDG_CONFIG_HOME/gaur/config.toml</code>).
+    All settings are optional — sensible defaults apply. See the <a href="/docs/configuration">Configuration</a> page for details.
+  </p>
+
+  <h2>Next Steps</h2>
+  <ul>
+    <li><a href="/docs/configuration">Configure</a> terminal, appearance, and autopilot settings</li>
+    <li><a href="/docs/cli">CLI Reference</a> for headless access via <code>gaur-cli</code></li>
+    <li><a href="/docs/workspaces">Workspaces & Surfaces</a> to organize your terminal sessions</li>
+    <li><a href="/docs/shell-integration">Shell Integration</a> for CWD and git metadata reporting</li>
+  </ul>
+</DocsLayout>

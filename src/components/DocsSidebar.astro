@@ -1,0 +1,78 @@
+---
+const currentPath = Astro.url.pathname;
+
+const sections = [
+  {
+    title: "Getting Started",
+    items: [
+      { label: "Installation", href: "/docs/getting-started" },
+      { label: "Configuration", href: "/docs/configuration" },
+    ],
+  },
+  {
+    title: "Usage",
+    items: [
+      { label: "CLI Reference", href: "/docs/cli" },
+      { label: "Workspaces & Surfaces", href: "/docs/workspaces" },
+      { label: "Automation & Autopilot", href: "/docs/automation" },
+    ],
+  },
+  {
+    title: "Integration",
+    items: [
+      { label: "Shell Integration", href: "/docs/shell-integration" },
+      { label: "Agent System", href: "/docs/agents" },
+      { label: "tmux Compatibility", href: "/docs/tmux" },
+    ],
+  },
+  {
+    title: "Reference",
+    items: [
+      { label: "Architecture", href: "/docs/architecture" },
+    ],
+  },
+];
+
+function isActive(href: string) {
+  return currentPath === href || currentPath === href + '/';
+}
+---
+
+<aside class="w-56 shrink-0 border-r border-border overflow-y-auto py-6 pr-4 hidden lg:block sticky top-14 h-[calc(100vh-3.5rem)]">
+  <nav aria-label="Docs sidebar" class="space-y-6" data-docs-sidebar>
+    {sections.map((section) => {
+      const sectionActive = section.items.some((item) => isActive(item.href));
+
+      return (
+        <section>
+          <h4
+            class:list={[
+              "mb-2 text-xs font-semibold uppercase tracking-wider",
+              sectionActive ? "text-fg-secondary" : "text-fg-muted",
+            ]}
+          >
+            {section.title}
+          </h4>
+          <ul class="space-y-0.5">
+            {section.items.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  class:list={[
+                    "block rounded px-2.5 py-1.5 text-sm transition-colors",
+                    isActive(item.href)
+                      ? "bg-bg-hover text-fg-accent font-medium"
+                      : "text-fg-secondary hover:text-fg-primary hover:bg-bg-tertiary"
+                  ]}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+  </nav>
+</aside>

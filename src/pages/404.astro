@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — Page Not Found">
+  <div class="flex flex-1 items-center justify-center px-4 py-24">
+    <div class="max-w-md text-center">
+      <p class="text-xs font-semibold uppercase tracking-wider text-fg-muted">HTTP 404</p>
+      <h1 class="mt-2 text-4xl font-bold text-fg-primary">Page not found</h1>
+      <p class="mt-2 text-fg-muted">The page may have moved, been removed, or the URL might be mistyped.</p>
+      <div class="mt-6 flex items-center justify-center gap-4 text-sm">
+        <a href="/" class="rounded-md border border-border px-3 py-1.5 text-fg-secondary transition-colors hover:text-fg-primary">← Back to home</a>
+        <a href="/docs/getting-started" class="rounded-md border border-border px-3 py-1.5 text-fg-secondary transition-colors hover:text-fg-primary">Documentation</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

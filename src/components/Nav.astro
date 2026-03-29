@@ -1,0 +1,35 @@
+---
+const currentPath = Astro.url.pathname;
+const isDocsPage = currentPath.startsWith('/docs');
+---
+
+<nav aria-label="Main" class="sticky top-0 z-50 border-b border-border bg-bg-primary/85 backdrop-blur-sm">
+  <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+    <a href="/" class="flex items-center gap-2.5 rounded-md px-1.5 py-1.5 text-fg-primary no-underline transition-opacity hover:opacity-80">
+      <img src="/gaur-logo.svg" alt="" class="h-7 w-7" />
+      <span class="text-base font-semibold tracking-tight">Gaur</span>
+    </a>
+
+    <div class="flex items-center gap-6 text-sm">
+      <a
+        href="/docs/getting-started"
+        aria-current={isDocsPage ? 'page' : undefined}
+        class:list={[
+          "rounded-md px-2.5 py-2 transition-colors hover:text-fg-primary",
+          isDocsPage ? "text-fg-accent font-medium" : "text-fg-secondary"
+        ]}
+      >
+        Docs
+      </a>
+      <a
+        href="https://github.com/bc-dunia/gaur"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub (opens in a new tab)"
+        class="rounded-md px-2.5 py-2 text-fg-secondary transition-colors hover:text-fg-primary"
+      >
+        GitHub
+      </a>
+    </div>
+  </div>
+</nav>

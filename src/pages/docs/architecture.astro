@@ -1,0 +1,116 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="Architecture" description="Gaur's internal architecture — crates, services, and data flow.">
+  <h1>Architecture</h1>
+
+  <h2>System Overview</h2>
+  <pre role="img" aria-label="Gaur architecture: gaur-ui wraps gaur-core via IPC, with gaur-renderer for terminal rendering."><code>gaur-ui (React 19 + Tauri 2)
+├── React UI + Zustand stores
+├── CoreClient
+│    │ IPC
+│    ▼
+│  gaur-core (Rust supervisor)
+│    ├── SQLite persistence
+│    ├── workspace / surface / automation / observation / memory services
+│    └── PTY manager and event bus
+└── native terminal actor (Rust, inside Tauri)
+     └── gaur-renderer  (wgpu rendering + terminal emulation + graphics)</code></pre>
+
+  <h2>Crates</h2>
+  <table>
+    <thead>
+      <tr><th>Crate</th><th>Role</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>gaur-core</code></td><td>Supervisor service — IPC server, SQLite persistence, automation, observation, recovery, and provider integration</td></tr>
+      <tr><td><code>gaur-renderer</code></td><td>Native terminal rendering via <code>wgpu</code>, terminal emulation via <code>alacritty_terminal</code>, graphics support</td></tr>
+      <tr><td><code>gaur-cli</code></td><td>CLI client connecting to gaur-core via Unix socket JSON-RPC</td></tr>
+      <tr><td><code>gaur-common</code></td><td>Shared types, paths, and health utilities</td></tr>
+      <tr><td><code>gaur-ui</code></td><td>React frontend + Tauri desktop shell + native terminal bridge</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Core Services</h2>
+  <p><code>gaur-core</code> is organized into domain-grouped service modules:</p>
+  <table>
+    <thead>
+      <tr><th>Service Group</th><th>Modules</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Automation</td><td>Automation engine, autopilot controller</td></tr>
+      <tr><td>Command</td><td>Command execution, interpreter</td></tr>
+      <tr><td>Connectors</td><td>Remote access, Telegram, webhooks, channels</td></tr>
+      <tr><td>Context</td><td>Context assembly, engine, window management</td></tr>
+      <tr><td>Interaction</td><td>Interaction bridge and engine</td></tr>
+      <tr><td>Objective</td><td>Objectives, plan interpreter</td></tr>
+      <tr><td>Planning</td><td>Skills, task lists, dependency graphs</td></tr>
+      <tr><td>Provider</td><td>LLM providers, auth, secrets management</td></tr>
+      <tr><td>Telemetry</td><td>Event journal, metrics, logging</td></tr>
+    </tbody>
+  </table>
+
+  <h2>IPC Protocol</h2>
+  <p>
+    <code>gaur-cli</code> communicates with <code>gaur-core</code> via newline-delimited JSON-RPC over a Unix socket.
+    Every session starts with a mandatory <code>session.hello</code> handshake:
+  </p>
+  <pre><code>{'{'}
+  "id": "cli-1",
+  "method": "session.hello",
+  "params": {'{'} "client_name": "gaur-cli", "version": "0.1.0", "capabilities": [] {'}'},
+  "version": 1
+{'}'}</code></pre>
+
+  <h2>Rendering Pipeline</h2>
+  <p>
+    <code>gaur-renderer</code> runs a native <code>wgpu</code> pipeline inside the Tauri window.
+    Key components:
+  </p>
+  <ul>
+    <li><strong>Glyph atlas</strong> — cached font rasterization via <code>swash</code></li>
+    <li><strong>Batched draws</strong> — grouped GPU draw calls for efficiency</li>
+    <li><strong>Damage-aware redraws</strong> — only re-renders changed regions</li>
+    <li><strong>Terminal emulation</strong> — powered by <code>alacritty_terminal</code></li>
+    <li><strong>Graphics support</strong> — image storage and APC filter for inline graphics</li>
+  </ul>
+
+  <h2>Persistence</h2>
+  <p>
+    All state is backed by SQLite via <code>rusqlite</code>. This includes:
+  </p>
+  <ul>
+    <li>Workspaces and their configuration</li>
+    <li>Automation rules and their state</li>
+    <li>Memory checkpoints and snapshots</li>
+    <li>Notifications and audit log</li>
+    <li>Provider credentials and secrets</li>
+  </ul>
+  <p>
+    On startup, the recovery service reconciles stale runs and surface state,
+    restoring the previous session without data loss.
+  </p>
+
+  <h2>Project Structure</h2>
+  <pre role="img" aria-label="Gaur project directory structure: gaur-core, gaur-renderer, gaur-cli, gaur-common, gaur-ui crates."><code>gaur/
+├── gaur-core/              # Supervisor service (Rust)
+│   └── src/
+│       ├── main.rs
+│       ├── services/       # Domain-grouped service modules
+│       ├── ipc/            # IPC handlers
+│       ├── db/             # Database layer
+│       └── config/         # Configuration
+├── gaur-renderer/          # GPU rendering + terminal emulation (Rust)
+│   └── src/
+│       ├── lib.rs
+│       ├── terminal/       # Terminal emulation
+│       └── graphics/       # Image storage, APC filter
+├── gaur-cli/               # CLI client (Rust)
+├── gaur-common/            # Shared types and utilities
+├── gaur-ui/                # Desktop app (React + Tauri)
+│   ├── src/                # React components, stores, services
+│   └── src-tauri/          # Tauri backend bridge
+├── Justfile                # Development commands
+└── Cargo.toml              # Workspace manifest</code></pre>
+</DocsLayout>

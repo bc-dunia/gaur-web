@@ -1,0 +1,88 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="Automation & Autopilot" description="Automation rules, autopilot presets, and safety controls in Gaur.">
+  <h1>Automation & Autopilot</h1>
+
+  <h2>Automation Engine</h2>
+  <p>
+    Gaur's automation engine lets you define persisted rules using a trigger / condition / action pattern.
+    Rules survive restarts and are scoped to workspaces.
+  </p>
+
+  <h3>Rule Components</h3>
+  <ul>
+    <li><strong>Trigger</strong> — what initiates evaluation (terminal output change, semantic state transition, timer)</li>
+    <li><strong>Condition</strong> — predicates that must be true for the action to fire</li>
+    <li><strong>Action</strong> — what happens (send text, send key, notify, run command)</li>
+    <li><strong>Verification</strong> — optional post-action check to confirm the action had the intended effect</li>
+  </ul>
+
+  <h3>Safety Controls</h3>
+  <ul>
+    <li><strong>Cooldowns</strong> — minimum interval between rule firings</li>
+    <li><strong>Circuit breaker</strong> — disables rules that fire repeatedly without effect (threshold: 3 consecutive no-effect firings, 2-minute cooldown)</li>
+    <li><strong>Queue depth limit</strong> — caps the pending action queue at 8 items by default</li>
+    <li><strong>Stale action timeout</strong> — expires actions older than 30 seconds</li>
+  </ul>
+
+  <h2>Autopilot</h2>
+  <p>
+    Autopilot is a policy-driven layer on top of the automation engine. It handles routine terminal interactions
+    based on observed state and configurable presets.
+  </p>
+
+  <h3>Presets</h3>
+  <table>
+    <thead>
+      <tr><th>Preset</th><th>Behavior</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>bold</code></td><td>Acts quickly with minimal confirmation. Suitable for well-understood workflows.</td></tr>
+      <tr><td><code>normal</code></td><td>Balanced approach — acts on clear signals, pauses on ambiguity.</td></tr>
+      <tr><td><code>cautious</code></td><td>Requires high confidence before acting. Prefers notification over action.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Scopes</h3>
+  <table>
+    <thead>
+      <tr><th>Scope</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>observe_only</code></td><td>Monitor and report but never act</td></tr>
+      <tr><td><code>safe_auto</code></td><td>Automate only safe, reversible actions</td></tr>
+      <tr><td><code>full_auto</code></td><td>Full automation within policy constraints</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Setting Autopilot</h3>
+  <pre><code>gaur autopilot preset &lt;workspace_id&gt; normal
+gaur autopilot status &lt;surface_id&gt;</code></pre>
+
+  <h3>Autopilot Configuration</h3>
+  <pre><code>[autopilot]
+default_preset = "normal"
+tick_ms = 2000                # Evaluation interval
+debounce_ms = 500             # Debounce before acting
+max_consecutive_actions = 20  # Burst limit
+max_unattended_secs = 7200    # 2-hour unattended cap</code></pre>
+
+  <h2>Tuning Presets</h2>
+  <p>For advanced users, the <code>[advanced]</code> section offers tuning presets that adjust all timing parameters at once:</p>
+  <pre><code>[advanced]
+tuning_preset = "balanced"    # "conservative", "balanced", or "aggressive"</code></pre>
+  <table>
+    <thead>
+      <tr><th>Parameter</th><th>Conservative</th><th>Balanced</th><th>Aggressive</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Observation tick</td><td>4000ms</td><td>2000ms</td><td>1000ms</td></tr>
+      <tr><td>Snapshot debounce</td><td>1000ms</td><td>500ms</td><td>250ms</td></tr>
+      <tr><td>Queue depth</td><td>4</td><td>8</td><td>16</td></tr>
+      <tr><td>Breaker threshold</td><td>2</td><td>3</td><td>5</td></tr>
+      <tr><td>Breaker cooldown</td><td>5min</td><td>2min</td><td>1min</td></tr>
+    </tbody>
+  </table>
+</DocsLayout>

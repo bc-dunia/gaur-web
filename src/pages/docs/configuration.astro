@@ -1,0 +1,108 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="Configuration" description="Gaur configuration reference — terminal, appearance, autopilot, and advanced settings.">
+  <h1>Configuration</h1>
+
+  <p>
+    Gaur reads configuration from <code>~/.config/gaur/config.toml</code> (or <code>$XDG_CONFIG_HOME/gaur/config.toml</code>).
+    All fields are optional. Sensible defaults apply when omitted.
+  </p>
+
+  <h2>Minimal Example</h2>
+  <pre><code>feature_level = "basic"
+
+[terminal]
+font_size = 13
+
+[appearance]
+theme = "system"
+
+[autopilot]
+default_preset = "normal"</code></pre>
+
+  <h2>Feature Level</h2>
+  <p>Controls which capabilities are enabled in the UI and supervisor.</p>
+  <table>
+    <thead>
+      <tr><th>Level</th><th>Display Name</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>basic</code></td><td>Basic</td><td>Terminal supervision only</td></tr>
+      <tr><td><code>power</code></td><td>Assist</td><td>Terminal + AI suggestions and activity tracking</td></tr>
+      <tr><td><code>full</code></td><td>Automation</td><td>Terminal + AI + automated actions and custom commands</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Terminal</h2>
+  <pre><code>[terminal]
+shell = "/bin/zsh"           # Override default shell (optional)
+font_family = "JetBrains Mono"
+font_size = 13
+scrollback_lines = 10000
+cursor_shape = "block"       # block, underline, or bar
+copy_on_select = false
+font_ligatures = true</code></pre>
+
+  <h2>Appearance</h2>
+  <pre><code>[appearance]
+theme = "system"             # "system", "dark", or "light"
+
+[appearance.colors]
+background = "#1a1b26"       # Override individual colors</code></pre>
+
+  <h2>Autopilot</h2>
+  <pre><code>[autopilot]
+default_preset = "normal"    # "bold", "normal", or "cautious"
+tick_ms = 2000               # Autopilot evaluation interval
+debounce_ms = 500            # Debounce before acting
+max_consecutive_actions = 20 # Safety limit per burst
+max_unattended_secs = 7200   # Max unattended runtime (2h)</code></pre>
+
+  <h2>Database</h2>
+  <pre><code>[database]
+filename = "gaur.db"         # SQLite database name</code></pre>
+
+  <h2>IPC</h2>
+  <pre><code>[ipc]
+socket_path = "/tmp/gaur.sock"  # Override socket path (optional)
+fallback_port = 9473            # TCP fallback port for Windows</code></pre>
+
+  <h2>Security</h2>
+  <pre><code>[security]
+mode = "local_only"          # "local_only" or "password"
+password_file = "~/.config/gaur/password"  # For password mode
+socket_permissions = "0600"  # Unix socket file permissions</code></pre>
+
+  <h2>Logging</h2>
+  <pre><code>[logging]
+level = "info"               # trace, debug, info, warn, error
+log_file = "/tmp/gaur.log"   # Write logs to file (optional)
+json_format = false          # Structured JSON output</code></pre>
+
+  <h2>Advanced Tuning</h2>
+  <p>For most users, the <code>tuning_preset</code> is sufficient. Individual knobs are available for fine-grained control.</p>
+  <pre><code>[advanced]
+tuning_preset = "balanced"   # "conservative", "balanced", or "aggressive"
+hourly_token_cap = 100000    # Optional hourly token budget</code></pre>
+
+  <table>
+    <thead>
+      <tr><th>Preset</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>conservative</code></td><td>Slower ticks, higher thresholds, longer cooldowns. For cautious/supervised use.</td></tr>
+      <tr><td><code>balanced</code></td><td>Default balanced settings for typical use.</td></tr>
+      <tr><td><code>aggressive</code></td><td>Faster ticks, lower thresholds, shorter cooldowns. For confident automated use.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Data Directory</h2>
+  <p>
+    By default, Gaur stores data in the platform-specific local data directory
+    (<code>~/Library/Application Support/gaur</code> on macOS, <code>~/.local/share/gaur</code> on Linux).
+    Override with:
+  </p>
+  <pre><code>data_dir = "/path/to/gaur/data"</code></pre>
+</DocsLayout>

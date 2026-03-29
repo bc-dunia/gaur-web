@@ -1,0 +1,274 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import DocsSidebar from '../components/DocsSidebar.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+
+const navSections = [
+  {
+    label: "Getting Started",
+    items: [
+      { label: "Installation", href: "/docs/getting-started" },
+      { label: "Configuration", href: "/docs/configuration" },
+    ],
+  },
+  {
+    label: "Usage",
+    items: [
+      { label: "CLI Reference", href: "/docs/cli" },
+      { label: "Workspaces & Surfaces", href: "/docs/workspaces" },
+      { label: "Automation & Autopilot", href: "/docs/automation" },
+    ],
+  },
+  {
+    label: "Integration",
+    items: [
+      { label: "Shell Integration", href: "/docs/shell-integration" },
+      { label: "Agent System", href: "/docs/agents" },
+      { label: "tmux Compatibility", href: "/docs/tmux" },
+    ],
+  },
+  {
+    label: "Reference",
+    items: [
+      { label: "Architecture", href: "/docs/architecture" },
+    ],
+  },
+];
+const navItems = navSections.flatMap((section) => section.items);
+
+const currentIndex = navItems.findIndex((item) => item.href === currentPath);
+const prevItem = currentIndex > 0 ? navItems[currentIndex - 1] : null;
+const nextItem = currentIndex >= 0 && currentIndex < navItems.length - 1 ? navItems[currentIndex + 1] : null;
+---
+
+<BaseLayout title={`${title} — Gaur Docs`} description={description}>
+  <nav aria-label="Documentation" class="border-b border-border px-4 py-2 lg:hidden sticky top-14 z-40 bg-bg-primary/95 backdrop-blur-sm">
+    <select
+      class="w-full rounded border border-border bg-bg-secondary px-2 py-1.5 text-sm text-fg-secondary"
+      aria-label="Docs navigation"
+      title="Jump to another docs page"
+      onchange="window.location.href = this.value"
+    >
+      {navSections.map((section) => (
+        <optgroup label={section.label}>
+          {section.items.map((item) => (
+            <option value={item.href} selected={currentPath === item.href}>
+              {item.label}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+  </nav>
+  <div class="mx-auto flex max-w-5xl px-4 sm:px-6">
+    <DocsSidebar />
+    <div class="min-w-0 flex-1 lg:pl-8">
+      <article class="prose py-8">
+        <slot />
+      </article>
+      {(prevItem || nextItem) && (
+        <nav
+          aria-label="Docs pagination"
+          class="border-t border-border pt-6 pb-8 flex items-center justify-between text-sm"
+        >
+          {prevItem ? (
+            <a
+              href={prevItem.href}
+              aria-label={`Previous page: ${prevItem.label}`}
+              class="flex items-center gap-1.5 text-fg-secondary transition-colors hover:text-fg-primary"
+            >
+              <span aria-hidden="true">←</span>
+              <span>{prevItem.label}</span>
+            </a>
+          ) : <span />}
+          {nextItem && (
+            <a
+              href={nextItem.href}
+              aria-label={`Next page: ${nextItem.label}`}
+              class="ml-auto flex items-center gap-1.5 text-fg-secondary transition-colors hover:text-fg-primary"
+            >
+              <span>{nextItem.label}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          )}
+        </nav>
+      )}
+    </div>
+  </div>
+  <script>
+  const copyStatus = document.createElement('p');
+  copyStatus.className = 'sr-only';
+  copyStatus.setAttribute('aria-live', 'polite');
+  copyStatus.setAttribute('aria-atomic', 'true');
+  document.body.appendChild(copyStatus);
+
+  document.querySelectorAll('.prose pre').forEach((pre) => {
+    const code = pre.querySelector('code');
+    if (!code) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block-wrapper';
+    pre.parentNode!.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy-code-btn';
+    btn.setAttribute('aria-label', 'Copy code');
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        btn.classList.remove('copy-failed');
+        copyStatus.textContent = 'Code copied to clipboard';
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 1500);
+      } catch {
+        btn.textContent = 'Failed';
+        btn.classList.add('copy-failed');
+        copyStatus.textContent = 'Failed to copy code to clipboard';
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copy-failed');
+        }, 1500);
+      }
+    });
+    wrapper.appendChild(btn);
+  });
+  </script>
+
+  <script>
+  const usedIds = new Set();
+  document.querySelectorAll('article h2, article h3').forEach((heading) => {
+    const text = (heading.textContent ?? '').trim();
+    const baseId = (heading.id || text.toLowerCase())
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    if (!baseId) return;
+    let id = baseId;
+    let duplicateIndex = 2;
+    while (usedIds.has(id) || (document.getElementById(id) && document.getElementById(id) !== heading)) {
+      id = `${baseId}-${duplicateIndex}`;
+      duplicateIndex += 1;
+    }
+    usedIds.add(id);
+    if (!id) return;
+    heading.id = id;
+    const a = document.createElement('a');
+    a.href = '#' + id;
+    a.className = 'heading-anchor';
+    a.setAttribute('aria-label', 'Link to ' + text);
+    a.title = 'Link to ' + text;
+    a.textContent = '#';
+    heading.appendChild(a);
+  });
+  const hash = window.location.hash;
+  if (hash) {
+    const target = document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView({ block: 'start' });
+  }
+  </script>
+
+  <script>
+  (function () {
+    const article = document.querySelector('article');
+    if (!article) return;
+    const h2headings = Array.from(article.querySelectorAll('h2'));
+    if (h2headings.length < 3) return;
+    const headings = Array.from(article.querySelectorAll('h2, h3'));
+    const toc = document.createElement('details');
+    toc.className = 'toc';
+    toc.open = window.matchMedia('(min-width: 640px)').matches;
+    toc.setAttribute('aria-label', 'On this page');
+    const summary = document.createElement('summary');
+    summary.className = 'toc-summary';
+    summary.textContent = 'On this page';
+    toc.appendChild(summary);
+    const content = document.createElement('div');
+    content.className = 'toc-content';
+    const label = document.createElement('p');
+    label.className = 'toc-label';
+    label.textContent = 'On this page';
+    content.appendChild(label);
+    const ul = document.createElement('ul');
+    headings.forEach(function (h) {
+      const text = (h.textContent ?? '').replace(/\s*#\s*$/, '').trim();
+      const id = h.id;
+      if (!text || !id) return;
+      const li = document.createElement('li');
+      if (h.tagName === 'H3') li.className = 'toc-h3';
+      const a = document.createElement('a');
+      a.href = '#' + id;
+      a.textContent = text;
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    content.appendChild(ul);
+    toc.appendChild(content);
+    if (h2headings[0] && h2headings[0].parentNode) {
+      h2headings[0].parentNode.insertBefore(toc, h2headings[0]);
+    }
+  })();
+  </script>
+
+  <script>
+  (function () {
+    const article = document.querySelector('article');
+    if (!article) return;
+    article.querySelectorAll('table').forEach(function (table) {
+      if (table.parentElement?.classList.contains('table-scroll')) return;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-scroll';
+      table.parentNode?.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
+    });
+  })();
+  </script>
+
+  <script>
+  (function () {
+    const article = document.querySelector('article');
+    if (!article) return;
+    const toc = article.querySelector('.toc');
+    if (!toc) return;
+    const headings = Array.from(article.querySelectorAll('h2[id], h3[id]'));
+    if (!headings.length) return;
+    const tocLinks = Array.from(toc.querySelectorAll('a'));
+    const mobileToc = toc instanceof HTMLDetailsElement ? toc : null;
+    function updateActive() {
+      const scrollY = window.scrollY + 100;
+      let activeId = headings[0].id;
+      headings.forEach(function (h) {
+        if (h.offsetTop <= scrollY) activeId = h.id;
+      });
+      tocLinks.forEach(function (a) {
+        const isActive = a.getAttribute('href') === '#' + activeId;
+        a.classList.toggle('toc-active', isActive);
+        if (isActive) {
+          a.setAttribute('aria-current', 'location');
+        } else {
+          a.removeAttribute('aria-current');
+        }
+      });
+    }
+    tocLinks.forEach(function (a) {
+      a.addEventListener('click', function () {
+        if (window.matchMedia('(max-width: 639px)').matches && mobileToc) {
+          mobileToc.open = false;
+        }
+      });
+    });
+    window.addEventListener('scroll', updateActive, { passive: true });
+    updateActive();
+  })();
+  </script>
+</BaseLayout>

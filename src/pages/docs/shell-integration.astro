@@ -1,0 +1,68 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="Shell Integration" description="Gaur shell integration for zsh and bash — CWD reporting, git metadata, and PR polling.">
+  <h1>Shell Integration</h1>
+
+  <p>
+    Gaur injects shell hooks into terminal surfaces automatically. These hooks report metadata
+    back to the supervisor — no manual setup required.
+  </p>
+
+  <h2>What Gets Reported</h2>
+  <ul>
+    <li><strong>Current working directory</strong> — reported on every prompt, deduplicated</li>
+    <li><strong>Git metadata</strong> — branch name, dirty status, HEAD SHA (throttled to once per 5 seconds)</li>
+    <li><strong>PR info</strong> — PR number, state, and URL via <code>gh</code> CLI (polled on directory change, zsh only)</li>
+    <li><strong>Listening ports</strong> — for service detection (reported via CLI)</li>
+  </ul>
+
+  <h2>Supported Shells</h2>
+  <table>
+    <thead>
+      <tr><th>Shell</th><th>Hook Mechanism</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>zsh</td><td><code>precmd</code> / <code>preexec</code> via <code>add-zsh-hook</code></td></tr>
+      <tr><td>bash</td><td><code>PROMPT_COMMAND</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Environment Variables</h2>
+  <p>Gaur sets these variables in each surface's shell session:</p>
+  <table>
+    <thead>
+      <tr><th>Variable</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>GAUR_SOCKET</code></td><td>Path to the gaur-core IPC socket</td></tr>
+      <tr><td><code>GAUR_SURFACE_ID</code></td><td>Unique identifier for this surface</td></tr>
+      <tr><td><code>GAUR_SHELL_TOKEN</code></td><td>Authentication token for shell reports</td></tr>
+    </tbody>
+  </table>
+  <p>The integration scripts check for <code>GAUR_SOCKET</code> and <code>GAUR_SURFACE_ID</code> before activating. Outside of Gaur, they're no-ops.</p>
+
+  <h2>How It Works</h2>
+
+  <h3>CWD Reporting</h3>
+  <p>On every prompt, the hook compares the current directory to the last reported value. If changed, it sends an async report:</p>
+  <pre><code>gaur internal report-cwd --surface "$GAUR_SURFACE_ID" "$PWD"</code></pre>
+
+  <h3>Git Reporting</h3>
+  <p>Throttled to at most once per 5 seconds, or once per 30 seconds if the directory hasn't changed. Runs asynchronously:</p>
+  <pre><code>gaur internal report-git --surface "$GAUR_SURFACE_ID" \
+    --branch "$branch" \
+    --dirty "$dirty" \
+    --head-sha "$head_sha"</code></pre>
+
+  <h3>PR Polling (zsh only)</h3>
+  <p>On directory change, polls <code>gh pr view</code> for the current branch's PR. Requires the <a href="https://cli.github.com/" target="_blank" rel="noopener noreferrer">GitHub CLI</a>.</p>
+
+  <h2>Manual Reporting</h2>
+  <p>You can also report metadata manually via the CLI:</p>
+  <pre><code>gaur internal report-cwd --surface &lt;id&gt; /path/to/dir
+gaur internal report-git --surface &lt;id&gt; --branch main --dirty false
+gaur internal report-pr --surface &lt;id&gt; --number 42 --state OPEN --url "..."
+gaur internal report-ports --surface &lt;id&gt; "3000,8080"</code></pre>
+</DocsLayout>

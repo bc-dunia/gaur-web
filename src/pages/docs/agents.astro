@@ -1,0 +1,86 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="Agent System" description="AGENTS.md configuration, skills, and workspace trust in Gaur.">
+  <h1>Agent System</h1>
+
+  <p>
+    Gaur supports AI agent integration through a structured configuration system.
+    Agents can be spawned into split panes, customized per-workspace, and governed by trust policies.
+  </p>
+
+  <h2>AGENTS.md</h2>
+  <p>
+    <code>AGENTS.md</code> is a markdown file that augments Gaur's built-in agent behavior.
+    Built-in safety rules always apply — <code>AGENTS.md</code> adds guidance, it doesn't replace defaults.
+  </p>
+
+  <h3>Creating AGENTS.md</h3>
+  <pre><code>gaur agent init              # Minimal template (workspace-local)
+gaur agent init --full       # Full template with all sections
+gaur agent init --global     # Global config (~/.config/gaur/AGENTS.md)</code></pre>
+
+  <h3>Locations</h3>
+  <table>
+    <thead>
+      <tr><th>Scope</th><th>Path</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Global</td><td><code>~/.config/gaur/AGENTS.md</code></td></tr>
+      <tr><td>Workspace</td><td><code>.gaur/AGENTS.md</code></td></tr>
+    </tbody>
+  </table>
+  <p>Workspace-level settings take precedence over global settings.</p>
+
+  <h3>Sections</h3>
+  <p>The full template includes role-specific sections:</p>
+  <ul>
+    <li><strong>Shared</strong> — instructions applied to all roles (e.g., "Use pnpm instead of npm")</li>
+    <li><strong>Planner</strong> — preferred commands, recovery strategies, escalation criteria</li>
+    <li><strong>Observer</strong> — project-specific state patterns, success/failure cues</li>
+    <li><strong>Verifier</strong> — success/failure criteria for this project</li>
+    <li><strong>Plan Interpreter</strong> — command conventions and surface naming</li>
+  </ul>
+
+  <h2>Skills</h2>
+  <p>
+    Skills are markdown files with frontmatter (delimited by <code>+++</code>) that provide specialized knowledge.
+    They can be placed globally or per-workspace.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Scope</th><th>Path</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Global</td><td><code>~/.config/gaur/skills/*.md</code></td></tr>
+      <tr><td>Workspace</td><td><code>.gaur/skills/*.md</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Spawning Agents</h2>
+  <pre><code>gaur agent spawn claude --direction right
+gaur agent spawn opencode --prompt "Fix the failing tests" --workspace &lt;id&gt;</code></pre>
+  <p>
+    This creates a new split pane, launches the specified agent command, and optionally sends an initial prompt.
+  </p>
+
+  <h2>Trust</h2>
+  <p>
+    Workspace trust controls whether <code>AGENTS.md</code> and skills are loaded from the workspace directory.
+    Untrusted workspaces only use global configuration.
+  </p>
+  <pre><code>gaur agent trust      # Trust the current workspace
+gaur agent untrust    # Remove trust
+gaur agent show       # Show trust status and config</code></pre>
+  <p>Trust state is stored in <code>~/.config/gaur/trusted_workspaces.txt</code>.</p>
+
+  <h2>Viewing Configuration</h2>
+  <pre><code>gaur agent show</code></pre>
+  <p>Displays:</p>
+  <ul>
+    <li>Global and workspace <code>AGENTS.md</code> status</li>
+    <li>Skill counts (global and workspace)</li>
+    <li>Trust status for the current directory</li>
+  </ul>
+</DocsLayout>
