@@ -127,7 +127,10 @@ const nextItem = currentIndex >= 0 && currentIndex < navItems.length - 1 ? navIt
         btn.textContent = 'Copied!';
         btn.classList.add('copied');
         btn.classList.remove('copy-failed');
-        copyStatus.textContent = 'Code copied to clipboard';
+        copyStatus.textContent = '';
+        setTimeout(() => {
+          copyStatus.textContent = 'Code copied to clipboard';
+        }, 0);
         setTimeout(() => {
           btn.textContent = 'Copy';
           btn.classList.remove('copied');
@@ -135,7 +138,10 @@ const nextItem = currentIndex >= 0 && currentIndex < navItems.length - 1 ? navIt
       } catch {
         btn.textContent = 'Failed';
         btn.classList.add('copy-failed');
-        copyStatus.textContent = 'Failed to copy code to clipboard';
+        copyStatus.textContent = '';
+        setTimeout(() => {
+          copyStatus.textContent = 'Failed to copy code to clipboard';
+        }, 0);
         setTimeout(() => {
           btn.textContent = 'Copy';
           btn.classList.remove('copy-failed');
